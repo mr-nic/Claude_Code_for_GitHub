@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Electric Universe — Ep. 01</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Manrope:wght@300;400;600;800&display=swap');
+
+  :root{
+    --bg: #05050B;
+    --bg2: #0D0D1D;
+    --ink: #EDEBE3;
+    --ink-dim: #8A8A9C;
+    --plasma: #B14EFF;
+    --electric: #3DDCFF;
+    --filament: #FFB84D;
+    --cycle: 18s;
+  }
+
+  *{ box-sizing:border-box; margin:0; padding:0; }
+
+  html,body{
+    height:100%;
+    background:#000;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-family:'Manrope',sans-serif;
+  }
+
+  .post{
+    position:relative;
+    width:1080px;
+    height:1080px;
+    max-width:100vw;
+    max-height:100vw;
+    aspect-ratio:1/1;
+    background:
+      radial-gradient(ellipse at 30% 20%, rgba(177,78,255,0.16), transparent 55%),
+      radial-gradient(ellipse at 75% 80%, rgba(61,220,255,0.13), transparent 50%),
+      linear-gradient(160deg, var(--bg), var(--bg2));
+    overflow:hidden;
+    color:var(--ink);
+    container-type:inline-size;
+    container-name:post;
+  }
+
+  /* ---------- ambient starfield (independent, continuous drift) ---------- */
+  .stars{
+    position:absolute; inset:-8%;
+    animation: driftStars 70s linear infinite alternate;
+  }
+  .star{
+    position:absolute;
+    border-radius:50%;
+    background:var(--ink);
+    animation-name: twinkle;
+    animation-timing-function: ease-in-out;
+    animation-iteration-count: infinite;
+  }
+  @keyframes driftStars{ from{ transform:translate(0,0); } to{ transform:translate(-2.5%,-3%); } }
+  @keyframes twinkle{ 0%,100%{ opacity:0.15; } 50%{ opacity:0.9; } }
+
+  /* a lone shooting star that crosses during the void gap between loops */
+  .shooting-star{
+    position:absolute; top:8%; left:-4%;
+    width:2.6cqw; height:1px;
+    background:linear-gradient(90deg, transparent, var(--electric), transparent);
+    opacity:0;
+    transform:rotate(18deg);
+    animation: kfShoot var(--cycle) ease-in infinite;
+  }
+  @keyframes kfShoot{
+    0%,89%{ opacity:0; transform:translate(0,0) rotate(18deg); }
+    91%{ opacity:1; }
+    97%{ opacity:0; transform:translate(112cqw,36cqw) rotate(18deg); }
+    100%{ opacity:0; }
+  }
+
+  /* electric flash — the "spark" transition between the touch scene and the reveal */
+  .flash{
+    position:absolute; inset:0;
+    background:radial-gradient(circle at 50% 68%, rgba(255,255,255,0.95), rgba(61,220,255,0.35) 38%, transparent 68%);
+    opacity:0;
+    pointer-events:none;
+    animation: kfFlash var(--cycle) ease-out infinite;
+  }
+  @keyframes kfFlash{
+    0%,22%{ opacity:0; }
+    24.5%{ opacity:1; }
+    28%{ opacity:0; }
+    100%{ opacity:0; }
+  }
+
+  /* ---------- Scene A — the touch / spark (intimate open) ---------- */
+  .scene-touch{ position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; }
+
+  .ring-wrap{ position:relative; width:14cqw; height:14cqw; animation: kfSparkVisible var(--cycle) ease-out infinite; }
+  .ring{ position:absolute; inset:0; border-radius:50%; border:1px solid var(--electric); animation: kfPing 1.6s ease-out infinite; }
+  .ring.r2{ animation-delay:0.55s; border-color:var(--plasma); }
+  .core{ position:absolute; left:50%; top:50%; width:2.2cqw; height:2.2cqw; margin:-1.1cqw 0 0 -1.1cqw; border-radius:50%;
+    background:var(--electric); box-shadow:0 0 3cqw rgba(61,220,255,0.9), 0 0 6cqw rgba(177,78,255,0.5); }
+  @keyframes kfSparkVisible{
+    0%,2%{ opacity:0; transform:scale(0.6); }
+    6%{ opacity:1; transform:scale(1); }
+    22%{ opacity:1; transform:scale(1); }
+    26%{ opacity:0; transform:scale(1.3); }
+    100%{ opacity:0; }
+  }
+  @keyframes kfPing{
+    0%{ transform:scale(0.3); opacity:0.9; }
+    100%{ transform:scale(1); opacity:0; }
+  }
+
+  .hook{
+    margin-top:6cqw;
+    font-weight:800; font-size:6.5cqw; letter-spacing:-0.05cqw; line-height:1.05;
+    opacity:0; transform:translateY(1cqw) scale(0.96);
+    animation: kfHook var(--cycle) cubic-bezier(.2,.8,.2,1) infinite;
+  }
+  @keyframes kfHook{
+    0%,6%{ opacity:0; transform:translateY(1cqw) scale(0.96); }
+    9%{ opacity:1; transform:translateY(0) scale(1); }
+    21%{ opacity:1; transform:translateY(0) scale(1); }
+    25%{ opacity:0; transform:translateY(-0.5cqw) scale(1.02); }
+    100%{ opacity:0; }
+  }
+
+  .hook-sub{
+    margin-top:1.6cqw;
+    font-family:'JetBrains Mono', monospace;
+    font-size:1.8cqw; letter-spacing:0.02cqw;
+    color:var(--ink-dim);
+    opacity:0;
+    animation: kfHookSub var(--cycle) ease-out infinite;
+  }
+  @keyframes kfHookSub{
+    0%,13%{ opacity:0; }
+    16%{ opacity:1; }
+    21%{ opacity:1; }
+    25%{ opacity:0; }
+    100%{ opacity:0; }
+  }
+
+  /* ---------- Scene B — the reveal card ---------- */
+  .frame{
+    position:absolute; inset:4.4cqw;
+    border:1px solid rgba(237,235,227,0.15);
+    opacity:0;
+    animation: kfCard var(--cycle) ease-out infinite;
+  }
+  .tick-tl, .tick-br{
+    content:''; position:absolute; width:1.3cqw; height:1.3cqw;
+  }
+  .tick-tl{ top:-1px; left:-1px; border-top:2px solid var(--electric); border-left:2px solid var(--electric); }
+  .tick-br{ bottom:-1px; right:-1px; border-bottom:2px solid var(--filament); border-right:2px solid var(--filament); }
+
+  .eyebrow{
+    position:absolute; top:8.1cqw; left:8.1cqw;
+    font-family:'JetBrains Mono', monospace;
+    font-size:1.65cqw; letter-spacing:0.28cqw;
+    color:var(--electric);
+    opacity:0;
+    animation: kfCard var(--cycle) ease-out infinite;
+    animation-delay:0.3s;
+  }
+  .eyebrow span{ color:var(--ink-dim); }
+
+  .ep{
+    position:absolute; top:8.1cqw; right:8.1cqw;
+    font-family:'JetBrains Mono', monospace;
+    font-size:1.65cqw; letter-spacing:0.18cqw;
+    color:var(--ink-dim);
+    opacity:0;
+    animation: kfCard var(--cycle) ease-out infinite;
+    animation-delay:0.3s;
+  }
+
+  @keyframes kfCard{
+    0%,26%{ opacity:0; }
+    29%{ opacity:1; }
+    86%{ opacity:1; }
+    90%{ opacity:0; }
+    100%{ opacity:0; }
+  }
+
+  .headline{
+    position:absolute;
+    top:24.5cqw; left:8.1cqw; right:8.1cqw;
+    font-weight:800;
+    font-size:6.3cqw;
+    line-height:1.08;
+    letter-spacing:-0.14cqw;
+    opacity:0;
+    transform:translateY(1.6cqw);
+    animation: kfHeadline var(--cycle) cubic-bezier(.2,.8,.2,1) infinite;
+  }
+  .headline em{
+    font-style:normal;
+    background: linear-gradient(90deg, var(--plasma), var(--electric));
+    -webkit-background-clip:text;
+    background-clip:text;
+    color:transparent;
+  }
+  @keyframes kfHeadline{
+    0%,31%{ opacity:0; transform:translateY(1.6cqw); }
+    35%{ opacity:1; transform:translateY(0); }
+    86%{ opacity:1; transform:translateY(0); }
+    90%{ opacity:0; transform:translateY(-0.8cqw); }
+    100%{ opacity:0; }
+  }
+
+  .tagline{
+    position:absolute;
+    top:41cqw; left:8.1cqw; right:16cqw;
+    font-size:2.5cqw;
+    font-weight:400;
+    color:var(--ink-dim);
+    line-height:1.5;
+    opacity:0;
+    animation: kfTagline var(--cycle) ease-out infinite;
+  }
+  @keyframes kfTagline{
+    0%,37%{ opacity:0; }
+    41%{ opacity:1; }
+    86%{ opacity:1; }
+    90%{ opacity:0; }
+    100%{ opacity:0; }
+  }
+
+  /* soft scrim so the arc reads as a background signature without fighting the copy */
+  .scrim{
+    position:absolute; inset:0;
+    background:linear-gradient(100deg, var(--bg) 0%, rgba(9,9,17,0.82) 32%, rgba(9,9,17,0.35) 52%, transparent 66%);
+    opacity:0;
+    animation: kfCard var(--cycle) ease-out infinite;
+  }
+
+  /* signature arc + travelling spark, drawn corner to corner */
+  svg.arc{ position:absolute; inset:0; width:100%; height:100%; }
+  .arc-path{
+    fill:none;
+    stroke:url(#arcGradient);
+    stroke-width:3;
+    stroke-linecap:round;
+    stroke-dasharray:1400;
+    stroke-dashoffset:1400;
+    filter: drop-shadow(0 0 0.55cqw rgba(177,78,255,0.6)) drop-shadow(0 0 1.3cqw rgba(61,220,255,0.4));
+    animation: kfDraw var(--cycle) cubic-bezier(.3,.7,.3,1) infinite,
+               kfPulse 2.6s ease-in-out infinite;
+  }
+  @keyframes kfDraw{
+    0%,28%{ stroke-dashoffset:1400; opacity:0; }
+    29%{ opacity:1; }
+    41%{ stroke-dashoffset:0; opacity:1; }
+    86%{ stroke-dashoffset:0; opacity:1; }
+    90%{ opacity:0; }
+    100%{ stroke-dashoffset:1400; opacity:0; }
+  }
+  @keyframes kfPulse{
+    0%,100%{ filter: drop-shadow(0 0 0.55cqw rgba(177,78,255,0.6)) drop-shadow(0 0 1.3cqw rgba(61,220,255,0.4)); }
+    50%{ filter: drop-shadow(0 0 1.1cqw rgba(177,78,255,0.9)) drop-shadow(0 0 2.4cqw rgba(61,220,255,0.7)); }
+  }
+
+  .comet{
+    position:absolute; top:0; left:0;
+    width:1.2cqw; height:1.2cqw;
+    margin:-0.6cqw 0 0 -0.6cqw;
+    border-radius:50%;
+    background:var(--ink);
+    box-shadow:0 0 1.6cqw var(--electric), 0 0 3cqw var(--plasma);
+    offset-path: path("M 90 980 C 300 950, 250 700, 500 650 C 780 590, 760 300, 990 120");
+    -webkit-offset-path: path("M 90 980 C 300 950, 250 700, 500 650 C 780 590, 760 300, 990 120");
+    offset-rotate:0deg;
+    -webkit-offset-rotate:0deg;
+    opacity:0;
+    animation: kfComet var(--cycle) linear infinite;
+  }
+  @keyframes kfComet{
+    0%,28.5%{ offset-distance:0%; opacity:0; }
+    29.5%{ opacity:1; }
+    41%{ offset-distance:100%; opacity:1; }
+    43%{ opacity:0; }
+    100%{ offset-distance:100%; opacity:0; }
+  }
+
+  /* data nodes — generously spaced, minimal vector icons */
+  .nodes{
+    position:absolute;
+    top:58cqw; left:8.1cqw; right:8.1cqw;
+    display:flex; flex-direction:column; gap:2.2cqw;
+  }
+  .node{
+    display:flex; align-items:center; gap:1.4cqw;
+    opacity:0;
+    transform:translateX(-0.8cqw);
+    animation: kfNode var(--cycle) ease-out infinite;
+  }
+  .node .icon{ flex:none; width:2.2cqw; height:2.2cqw; }
+  .node .icon svg{ width:100%; height:100%; display:block; }
+  .node .label{ font-family:'JetBrains Mono', monospace; font-size:1.6cqw; letter-spacing:0.05cqw; }
+  .node .pct{ color:var(--ink-dim); font-size:1.3cqw; margin-left:0.6cqw; }
+  .node.n1{ color:var(--plasma); animation-delay:0.0s; }
+  .node.n2{ color:var(--electric); animation-delay:0.0s; }
+  .node.n3{ color:var(--filament); animation-delay:0.0s; }
+  .node.n1{ animation-name: kfNode1; }
+  .node.n2{ animation-name: kfNode2; }
+  .node.n3{ animation-name: kfNode3; }
+  @keyframes kfNode1{
+    0%,44%{ opacity:0; transform:translateX(-0.8cqw); }
+    48%{ opacity:1; transform:translateX(0); }
+    86%{ opacity:1; transform:translateX(0); }
+    90%{ opacity:0; }
+    100%{ opacity:0; }
+  }
+  @keyframes kfNode2{
+    0%,48%{ opacity:0; transform:translateX(-0.8cqw); }
+    52%{ opacity:1; transform:translateX(0); }
+    86%{ opacity:1; transform:translateX(0); }
+    90%{ opacity:0; }
+    100%{ opacity:0; }
+  }
+  @keyframes kfNode3{
+    0%,52%{ opacity:0; transform:translateX(-0.8cqw); }
+    56%{ opacity:1; transform:translateX(0); }
+    86%{ opacity:1; transform:translateX(0); }
+    90%{ opacity:0; }
+    100%{ opacity:0; }
+  }
+
+  .cta{
+    position:absolute;
+    bottom:8.1cqw; left:8.1cqw; right:8.1cqw;
+    display:flex; justify-content:space-between; align-items:flex-end;
+    font-family:'JetBrains Mono', monospace;
+    font-size:1.55cqw; letter-spacing:0.05cqw;
+    color:var(--ink-dim);
+    opacity:0;
+    animation: kfCta var(--cycle) ease-out infinite;
+  }
+  .cta strong{ color:var(--ink); font-weight:500; }
+  @keyframes kfCta{
+    0%,62%{ opacity:0; }
+    66%{ opacity:1; }
+    86%{ opacity:1; }
+    90%{ opacity:0; }
+    100%{ opacity:0; }
+  }
+</style>
+</head>
+<body>
+
+  <div class="post" id="post">
+
+    <div class="stars" id="stars"></div>
+    <div class="shooting-star"></div>
+    <div class="flash"></div>
+
+    <!-- Scene A: the touch / the spark -->
+    <div class="scene-touch">
+      <div class="ring-wrap">
+        <div class="ring"></div>
+        <div class="ring r2"></div>
+        <div class="core"></div>
+      </div>
+      <div class="hook">TOUCH<br>YOUR DESK.</div>
+      <div class="hook-sub">YOU DIDN'T TOUCH IT. ELECTRONS DID.</div>
+    </div>
+
+    <!-- Scene B: the reveal card -->
+    <svg class="arc" viewBox="0 0 1080 1080" preserveAspectRatio="none">
+      <defs>
+        <linearGradient id="arcGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#B14EFF"/>
+          <stop offset="55%" stop-color="#3DDCFF"/>
+          <stop offset="100%" stop-color="#FFB84D"/>
+        </linearGradient>
+      </defs>
+      <path class="arc-path" d="M 90 980 C 300 950, 250 700, 500 650 C 780 590, 760 300, 990 120" />
+    </svg>
+    <div class="comet"></div>
+
+    <div class="scrim"></div>
+
+    <div class="frame"><span class="tick-tl"></span><span class="tick-br"></span></div>
+
+    <div class="eyebrow">PLASMA COSMOLOGY <span>— A SERIES</span></div>
+    <div class="ep">EP. 01</div>
+
+    <div class="headline">IS THE UNIVERSE<br><em>WIRED?</em></div>
+
+    <div class="tagline">Almost nothing out there is solid. So why do we picture it that way?</div>
+
+    <div class="nodes">
+      <div class="node n1">
+        <span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="3.2"/><line x1="12" y1="1" x2="12" y2="5.5"/><line x1="12" y1="18.5" x2="12" y2="23"/><line x1="1" y1="12" x2="5.5" y2="12"/><line x1="18.5" y1="12" x2="23" y2="12"/><line x1="4.2" y1="4.2" x2="7.4" y2="7.4"/><line x1="16.6" y1="16.6" x2="19.8" y2="19.8"/><line x1="19.8" y1="4.2" x2="16.6" y2="7.4"/><line x1="7.4" y1="16.6" x2="4.2" y2="19.8"/></svg></span>
+        <span class="label">PLASMA</span><span class="pct">— 99.9% of visible matter</span>
+      </div>
+      <div class="node n2">
+        <span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M2 8c2 0 2-3 4-3s2 3 4 3 2-3 4-3 2 3 4 3 2-3 4-3"/><path d="M2 14c2 0 2-3 4-3s2 3 4 3 2-3 4-3 2 3 4 3 2-3 4-3" opacity="0.6"/><path d="M2 20c2 0 2-3 4-3s2 3 4 3 2-3 4-3 2 3 4 3 2-3 4-3" opacity="0.3"/></svg></span>
+        <span class="label">STARS + SOLAR WIND</span><span class="pct">— charged, not neutral</span>
+      </div>
+      <div class="node n3">
+        <span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="6" r="3.2"/><path d="M5 22c0-5 3-8 7-8s7 3 7 8"/></svg></span>
+        <span class="label">YOU</span><span class="pct">— the cool exception</span>
+      </div>
+    </div>
+
+    <div class="cta"><span>SWIPE FOR THE SUN ⚡</span><strong>@yourshow</strong></div>
+
+  </div>
+
+  <script>
+    // decorative starfield — purely ambient, no bearing on the timed sequence above
+    (function(){
+      var layer = document.getElementById('stars');
+      var n = 70;
+      for(var i=0;i<n;i++){
+        var s = document.createElement('div');
+        s.className = 'star';
+        var size = (Math.random()*1.8 + 0.6).toFixed(2);
+        s.style.width = size + 'px';
+        s.style.height = size + 'px';
+        s.style.left = (Math.random()*100).toFixed(2) + '%';
+        s.style.top = (Math.random()*100).toFixed(2) + '%';
+        s.style.animationDuration = (Math.random()*3 + 2).toFixed(2) + 's';
+        s.style.animationDelay = (Math.random()*4).toFixed(2) + 's';
+        s.style.opacity = (Math.random()*0.5 + 0.2).toFixed(2);
+        layer.appendChild(s);
+      }
+    })();
+  </script>
+
+</body>
+</html>
