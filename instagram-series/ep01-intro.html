@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Electric Universe — Ep. 01</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=VT323&family=JetBrains+Mono:wght@400;500;700&display=swap');
+
+  :root{
+    --bg: #020204;
+    --ink: #EDEBE3;
+    --ink-dim: #7C7C8C;
+    --plasma: #C97BFF;
+    --electric: #4FE0FF;
+    --filament: #FFC169;
+    --cycle: 30s;
+  }
+
+  *{ box-sizing:border-box; margin:0; padding:0; }
+
+  html,body{
+    height:100%;
+    background:#000;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-family:'JetBrains Mono', monospace;
+  }
+
+  .post{
+    position:relative;
+    width:1080px;
+    height:1080px;
+    max-width:100vw;
+    max-height:100vw;
+    aspect-ratio:1/1;
+    background:var(--bg);
+    overflow:hidden;
+    color:var(--ink);
+    container-type:inline-size;
+    container-name:post;
+  }
+
+  /* ================= continuous forward starfield — never stops, never gates ================= */
+  .warp{ position:absolute; inset:0; overflow:hidden; }
+  .star{
+    position:absolute; left:50%; top:50%;
+    width:3px; height:3px; margin:-1.5px 0 0 -1.5px;
+    border-radius:50%;
+    background:var(--ink);
+    box-shadow:0 0 5px rgba(237,235,227,0.85);
+    animation-name: warpFly;
+    animation-timing-function: linear;
+    animation-iteration-count: infinite;
+  }
+  @keyframes warpFly{
+    0%{ transform:translate(-50%,-50%) rotate(var(--a)) translateX(0) scale(0.25); opacity:0; }
+    6%{ opacity:1; }
+    82%{ opacity:0.85; }
+    100%{ transform:translate(-50%,-50%) rotate(var(--a)) translateX(var(--d)) scale(1.7); opacity:0; }
+  }
+
+  /* subtle vector horizon grid, floor receding toward a vanishing point */
+  .grid{
+    position:absolute; left:-20%; right:-20%; bottom:0; height:42%;
+    background-image:
+      linear-gradient(rgba(79,224,255,0.28) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(79,224,255,0.28) 1px, transparent 1px);
+    background-size: 54px 54px;
+    transform: perspective(360px) rotateX(78deg);
+    transform-origin: bottom;
+    opacity:0.4;
+    animation: gridScroll 1.8s linear infinite;
+  }
+  @keyframes gridScroll{ from{ background-position:0 0, 0 0; } to{ background-position:0 54px, 0 0; } }
+
+  .horizon{
+    position:absolute; left:0; right:0; bottom:58%;
+    height:1px;
+    background:linear-gradient(90deg, transparent, rgba(79,224,255,0.5), transparent);
+  }
+
+  .sun-mark{
+    position:absolute; left:50%; bottom:57.5%;
+    width:5.6cqw; height:5.6cqw; margin-left:-2.8cqw;
+    border-radius:50%;
+    border:1px solid rgba(255,193,105,0.55);
+    box-shadow:0 0 2.2cqw rgba(255,193,105,0.35);
+    animation: sunPulse 3.4s ease-in-out infinite;
+  }
+  @keyframes sunPulse{ 0%,100%{ opacity:0.45; transform:scale(1); } 50%{ opacity:0.85; transform:scale(1.06); } }
+
+  /* ================= CRT presentation layer (this is what power-cycles at loop point) ================= */
+  .crt{
+    position:absolute; inset:0;
+    animation: kfPowerCycle var(--cycle) steps(1, jump-start) infinite;
+    transform-origin:center;
+  }
+  @keyframes kfPowerCycle{
+    0%{ opacity:1; transform:scaleY(1); filter:brightness(2.4); }
+    1%{ opacity:1; transform:scaleY(1); filter:brightness(1); }
+    94.67%{ opacity:1; transform:scaleY(1); filter:brightness(1); }
+    96%{ opacity:1; transform:scaleY(0.015); filter:brightness(3.2); }
+    97%{ opacity:0; transform:scaleY(0.015); filter:brightness(1); }
+    100%{ opacity:0; transform:scaleY(0.015); filter:brightness(1); }
+  }
+
+  .scanlines{
+    position:absolute; inset:0;
+    background: repeating-linear-gradient(to bottom, rgba(255,255,255,0.05) 0px, rgba(255,255,255,0.05) 1px, transparent 1px, transparent 3px);
+    mix-blend-mode:overlay;
+    pointer-events:none;
+  }
+  .vignette{
+    position:absolute; inset:0;
+    background: radial-gradient(ellipse at center, transparent 50%, rgba(0,0,0,0.7) 100%);
+    pointer-events:none;
+  }
+  .flicker{
+    position:absolute; inset:0; background:#fff; opacity:0; pointer-events:none;
+    animation: kfFlicker 0.17s steps(1) infinite;
+  }
+  @keyframes kfFlicker{ 0%,60%,100%{ opacity:0; } 30%{ opacity:0.025; } 75%{ opacity:0.015; } }
+
+  /* ---- HUD (persistent game-readout chrome) ---- */
+  .hud-tl{
+    position:absolute; top:6cqw; left:6cqw;
+    font-size:1.7cqw; letter-spacing:0.15cqw;
+    color:var(--electric);
+  }
+  .hud-tl span{ color:var(--ink-dim); }
+  .hud-tr{
+    position:absolute; top:6cqw; right:6cqw;
+    font-size:1.7cqw; letter-spacing:0.1cqw;
+    color:var(--ink-dim);
+    display:flex; align-items:center; gap:0.7cqw;
+  }
+  .hud-tr .dot{
+    width:0.85cqw; height:0.85cqw; border-radius:50%; background:#FF5C5C;
+    box-shadow:0 0 1cqw #FF5C5C;
+    animation: kfBlinkFast 1s steps(1) infinite;
+  }
+  @keyframes kfBlinkFast{ 0%,49%{ opacity:1; } 50%,100%{ opacity:0.15; } }
+
+  .hud-bl{
+    position:absolute; bottom:6cqw; left:6cqw;
+    font-size:1.9cqw; letter-spacing:0.12cqw;
+    color:var(--filament);
+    opacity:0;
+    animation: kfCta var(--cycle) steps(1) infinite;
+  }
+  @keyframes kfCta{
+    0%,83.67%{ opacity:0; }
+    85%{ opacity:1; }
+    94.67%{ opacity:1; }
+    96%{ opacity:0; }
+    100%{ opacity:0; }
+  }
+  .hud-bl .car{ animation: kfBlinkFast 0.8s steps(1) infinite; }
+
+  .hud-br{
+    position:absolute; bottom:6cqw; right:6cqw;
+    font-size:1.7cqw; letter-spacing:0.08cqw;
+    color:var(--ink-dim);
+  }
+  .hud-br strong{ color:var(--ink); font-weight:500; }
+
+  /* ================= centre stage — one typed line at a time ================= */
+  .center{
+    position:absolute; inset:0;
+    display:flex; align-items:center; justify-content:center;
+    padding:0 9cqw;
+  }
+  .line{
+    position:absolute;
+    display:flex; align-items:baseline; justify-content:center;
+    font-family:'VT323', monospace;
+    line-height:1;
+    letter-spacing:0.06cqw;
+    text-transform:uppercase;
+    white-space:nowrap;
+  }
+  /* per-line size, tuned so every line — however long — fits within the safe width */
+  .line.l1{ font-size:8.3cqw; }
+  .line.l2{ font-size:6.6cqw; }
+  .line.l3{ font-size:5cqw; }
+  .line.l4{ font-size:5cqw; }
+  .line.l5{ font-size:7cqw; }
+  .line.l6{ font-size:6.6cqw; }
+  .line.l7{ font-size:8.3cqw; }
+  .line.l8{ font-size:8.3cqw; }
+  .line.l9{ font-size:5.3cqw; }
+  .type{
+    display:inline-block;
+    overflow:hidden;
+    white-space:nowrap;
+    width:0ch;
+  }
+  .cursor{
+    display:inline-block;
+    margin-left:0.5cqw;
+    color:inherit;
+    opacity:0;
+  }
+
+  .l-cyan .type{ color:var(--electric); text-shadow:0 0 0.5cqw rgba(79,224,255,0.55), 0 0 1.4cqw rgba(79,224,255,0.35); }
+  .l-amber .type{ color:var(--filament); text-shadow:0 0 0.5cqw rgba(255,193,105,0.55), 0 0 1.4cqw rgba(255,193,105,0.35); }
+  .l-plasma .type{ color:var(--plasma); text-shadow:0 0 0.5cqw rgba(201,123,255,0.55), 0 0 1.4cqw rgba(201,123,255,0.35); }
+  .l-ink .type{ color:var(--ink); text-shadow:0 0 0.5cqw rgba(237,235,227,0.4); }
+  .l-gradient .type{
+    background:linear-gradient(90deg, var(--plasma), var(--electric));
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+    filter: drop-shadow(0 0 0.6cqw rgba(79,224,255,0.5));
+  }
+
+  /* ---- per-line timelines: type in (steps), hold, erase (steps) ---- */
+  @keyframes w1{
+    0%{ width:0ch; animation-timing-function:steps(16); }
+    4%{ width:17ch; }
+    7.33%{ width:17ch; animation-timing-function:steps(16); }
+    9.33%{ width:0ch; }
+    100%{ width:0ch; }
+  }
+  @keyframes c1{ 0%,4%{ opacity:0; } 4.6%{ opacity:1; } 7.33%{ opacity:1; } 7.9%{ opacity:0; } 100%{ opacity:0; } }
+
+  @keyframes w2{
+    0%,9.33%{ width:0ch; }
+    9.33%{ animation-timing-function:steps(21); }
+    14.67%{ width:22ch; }
+    18%{ width:22ch; animation-timing-function:steps(21); }
+    20.67%{ width:0ch; }
+    100%{ width:0ch; }
+  }
+  @keyframes c2{ 0%,14.67%{ opacity:0; } 15.27%{ opacity:1; } 18%{ opacity:1; } 18.57%{ opacity:0; } 100%{ opacity:0; } }
+
+  @keyframes w3{
+    0%,20.67%{ width:0ch; }
+    20.67%{ animation-timing-function:steps(27); }
+    26.67%{ width:28ch; }
+    30%{ width:28ch; animation-timing-function:steps(27); }
+    33%{ width:0ch; }
+    100%{ width:0ch; }
+  }
+  @keyframes c3{ 0%,26.67%{ opacity:0; } 27.27%{ opacity:1; } 30%{ opacity:1; } 30.57%{ opacity:0; } 100%{ opacity:0; } }
+
+  @keyframes w4{
+    0%,33%{ width:0ch; }
+    33%{ animation-timing-function:steps(13); }
+    36.33%{ width:14ch; }
+    39.67%{ width:14ch; animation-timing-function:steps(13); }
+    41.33%{ width:0ch; }
+    100%{ width:0ch; }
+  }
+  @keyframes c4{ 0%,36.33%{ opacity:0; } 36.93%{ opacity:1; } 39.67%{ opacity:1; } 40.27%{ opacity:0; } 100%{ opacity:0; } }
+
+  @keyframes w5{
+    0%,41.33%{ width:0ch; }
+    41.33%{ animation-timing-function:steps(19); }
+    46%{ width:20ch; }
+    49.33%{ width:20ch; animation-timing-function:steps(19); }
+    51.67%{ width:0ch; }
+    100%{ width:0ch; }
+  }
+  @keyframes c5{ 0%,46%{ opacity:0; } 46.6%{ opacity:1; } 49.33%{ opacity:1; } 49.93%{ opacity:0; } 100%{ opacity:0; } }
+
+  @keyframes w6{
+    0%,51.67%{ width:0ch; }
+    51.67%{ animation-timing-function:steps(21); }
+    57%{ width:22ch; }
+    60.33%{ width:22ch; animation-timing-function:steps(21); }
+    63%{ width:0ch; }
+    100%{ width:0ch; }
+  }
+  @keyframes c6{ 0%,57%{ opacity:0; } 57.6%{ opacity:1; } 60.33%{ opacity:1; } 60.93%{ opacity:0; } 100%{ opacity:0; } }
+
+  @keyframes w7{
+    0%,63%{ width:0ch; }
+    63%{ animation-timing-function:steps(15); }
+    66.67%{ width:16ch; }
+    69.67%{ width:16ch; animation-timing-function:steps(15); }
+    71.67%{ width:0ch; }
+    100%{ width:0ch; }
+  }
+  @keyframes c7{ 0%,66.67%{ opacity:0; } 67.27%{ opacity:1; } 69.67%{ opacity:1; } 70.27%{ opacity:0; } 100%{ opacity:0; } }
+
+  @keyframes w8{
+    0%,71.67%{ width:0ch; }
+    71.67%{ animation-timing-function:steps(9); }
+    74%{ width:10ch; }
+    79.33%{ width:10ch; animation-timing-function:steps(9); }
+    81%{ width:0ch; }
+    100%{ width:0ch; }
+  }
+  @keyframes c8{ 0%,74%{ opacity:0; } 74.6%{ opacity:1; } 79.33%{ opacity:1; } 79.93%{ opacity:0; } 100%{ opacity:0; } }
+
+  @keyframes w9{
+    0%,83.67%{ width:0ch; }
+    83.67%{ animation-timing-function:steps(25); }
+    88.67%{ width:26ch; }
+    94.67%{ width:26ch; }
+    100%{ width:26ch; }
+  }
+  @keyframes c9{ 0%,88.67%{ opacity:0; } 89.27%{ opacity:1; } 94.4%{ opacity:1; } 94.67%{ opacity:0; } 100%{ opacity:0; } }
+
+  .line.l1 .type{ animation: w1 var(--cycle) linear infinite; }
+  .line.l1 .cursor{ animation: c1 var(--cycle) steps(1) infinite; }
+  .line.l2 .type{ animation: w2 var(--cycle) linear infinite; }
+  .line.l2 .cursor{ animation: c2 var(--cycle) steps(1) infinite; }
+  .line.l3 .type{ animation: w3 var(--cycle) linear infinite; }
+  .line.l3 .cursor{ animation: c3 var(--cycle) steps(1) infinite; }
+  .line.l4 .type{ animation: w4 var(--cycle) linear infinite; }
+  .line.l4 .cursor{ animation: c4 var(--cycle) steps(1) infinite; }
+  .line.l5 .type{ animation: w5 var(--cycle) linear infinite; }
+  .line.l5 .cursor{ animation: c5 var(--cycle) steps(1) infinite; }
+  .line.l6 .type{ animation: w6 var(--cycle) linear infinite; }
+  .line.l6 .cursor{ animation: c6 var(--cycle) steps(1) infinite; }
+  .line.l7 .type{ animation: w7 var(--cycle) linear infinite; }
+  .line.l7 .cursor{ animation: c7 var(--cycle) steps(1) infinite; }
+  .line.l8 .type{ animation: w8 var(--cycle) linear infinite; }
+  .line.l8 .cursor{ animation: c8 var(--cycle) steps(1) infinite; }
+  .line.l9 .type{ animation: w9 var(--cycle) linear infinite; }
+  .line.l9 .cursor{ animation: c9 var(--cycle) steps(1) infinite; }
+</style>
+</head>
+<body>
+
+  <div class="post" id="post">
+
+    <div class="warp" id="warp"></div>
+    <div class="horizon"></div>
+    <div class="grid"></div>
+    <div class="sun-mark"></div>
+
+    <div class="crt">
+      <div class="hud-tl">EP.01 <span>// PLASMA COSMOLOGY</span></div>
+      <div class="hud-tr"><span class="dot"></span>LIVE</div>
+
+      <div class="center">
+        <div class="line l1 l-cyan"><span class="type">TOUCH YOUR DESK.</span><span class="cursor">█</span></div>
+        <div class="line l2 l-amber"><span class="type">THAT WAS ELECTRICITY.</span><span class="cursor">█</span></div>
+        <div class="line l3 l-plasma"><span class="type">OVER 99% OF THE UNIVERSE...</span><span class="cursor">█</span></div>
+        <div class="line l4 l-plasma"><span class="type">...IS PLASMA.</span><span class="cursor">█</span></div>
+        <div class="line l5 l-cyan"><span class="type">STARS. WIND. LIGHT.</span><span class="cursor">█</span></div>
+        <div class="line l6 l-amber"><span class="type">YOU'RE THE EXCEPTION.</span><span class="cursor">█</span></div>
+        <div class="line l7 l-ink"><span class="type">IS THE UNIVERSE</span><span class="cursor">█</span></div>
+        <div class="line l8 l-gradient"><span class="type">...WIRED?</span><span class="cursor">█</span></div>
+        <div class="line l9 l-amber"><span class="type">FOLLOW FOR EP.02: THE SUN</span><span class="cursor">█</span></div>
+      </div>
+
+      <div class="hud-bl">&gt; <span class="car">FOLLOW</span></div>
+      <div class="hud-br">@yourshow</div>
+
+      <div class="scanlines"></div>
+      <div class="vignette"></div>
+      <div class="flicker"></div>
+    </div>
+
+  </div>
+
+  <script>
+    // ambient forward-flying starfield — decorative only, independent of the typed timeline
+    (function(){
+      var layer = document.getElementById('warp');
+      var n = 90;
+      for(var i=0;i<n;i++){
+        var s = document.createElement('div');
+        s.className = 'star';
+        var dur = (Math.random()*2.6 + 2.2);
+        var angle = (Math.random()*360).toFixed(1);
+        var dist = (Math.random()*440 + 380).toFixed(0);
+        s.style.setProperty('--a', angle + 'deg');
+        s.style.setProperty('--d', dist + 'px');
+        s.style.animationDuration = dur.toFixed(2) + 's';
+        s.style.animationDelay = (-Math.random()*dur).toFixed(2) + 's';
+        layer.appendChild(s);
+      }
+    })();
+  </script>
+
+</body>
+</html>
